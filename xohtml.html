@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>XO Quiz Game</title>
+<style>
+  body { font-family: sans-serif; text-align: center; }
+  #board { display: grid; gap: 5px; margin: 20px auto; width: fit-content; }
+  .cell {
+    width: 60px; height: 60px;
+    font-size: 30px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h1>XO Quiz Game</h1>
+
+<select id="sizeSelect">
+  <option value="3">3 x 3</option>
+  <option value="4">4 x 4</option>
+  <option value="5">5 x 5</option>
+</select>
+<button onclick="startGame()">เริ่มเกม</button>
+<button onclick="undoEnemy()">ยกเลิกช่องฝ่ายตรงข้าม</button>
+
+<p id="turnText"></p>
+<div id="board"></div>
+
+<script>
+let size = 3;
+let board = [];
+let currentPlayer = "X";
+let lastMove = null;
+
+const questions = [
+  { q: "5 + 3 = ?", a: "8" },
+  { q: "10 - 4 = ?", a: "6" },
+  { q: "2 x 6 = ?", a: "12" },
+  { q: "9 ÷ 3 = ?", a: "3" }
+];
+
+function startGame() {
+  size = Number(document.getElementById("sizeSelect").value);
+  board = Array(size * size).fill("");
+  currentPlayer = "X";
+  lastMove = null;
+  drawBoard();
+  updateTurn();
+}
+
+function drawBoard() {
+  const boardDiv = document.getElementById("board");
+  boardDiv.style.gridTemplateColumns = `repeat(${size}, 60px)`;
+  boardDiv.innerHTML = "";
+
+  board.forEach((val, i) => {
+    const btn = document.createElement("button");
+    btn.className = "cell";
+    btn.textContent = val;
+    btn.onclick = () => play(i);
+    boardDiv.appendChild(btn);
+  });
+}
+
+function play(index) {
+  if (board[index] !== "") return;
+
+  const quiz = questions[Math.floor(Math.random() * questions.length)];
+  const answer = prompt(quiz.q);
+
+  if (answer === quiz.a) {
+    board[index] = currentPlayer;
+    lastMove = index;
+
+    if (checkWin()) {
+      drawBoard();
+      alert("ผู้เล่น " + currentPlayer + " ชนะ!");
+      return;
+    }
+
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    drawBoard();
+    updateTurn();
+  } else {
+    alert("ตอบผิด! อดลง");
+  }
+}
+
+function undoEnemy() {
+  if (lastMove !== null) {
+    board[lastMove] = "";
+    lastMove = null;
+    drawBoard();
+  }
+}
+
+function updateTurn() {
+  document.getElementById("turnText").textContent =
+    "ตาของผู้เล่น: " + currentPlayer;
+}
+
+function checkWin() {
+  const win = (a,b,c) =>
+    board[a] && board[a] === board[b] && board[a] === board[c];
+
+  for (let i = 0; i < size; i++) {
+    // แนวนอน
+    for (let j = 0; j <= size-3; j++) {
+      if (win(i*size+j, i*size+j+1, i*size+j+2)) return true;
+    }
+    // แนวตั้ง
+    for (let j = 0; j <= size-3; j++) {
+      if (win(j*size+i, (j+1)*size+i, (j+2)*size+i)) return true;
+    }
+  }
+
+  // ทแยง
+  for (let i = 0; i <= size-3; i++) {
+    for (let j = 0; j <= size-3; j++) {
+      if (win(i*size+j, (i+1)*size+j+1, (i+2)*size+j+2)) return true;
+      if (win((i+2)*size+j, (i+1)*size+j+1, i*size+j+2)) return true;
+    }
+  }
+  return false;
+}
+</script>
+</body>
+</html>
